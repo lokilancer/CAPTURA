@@ -1,0 +1,11 @@
+/target/
+.DS_Store
+*.mp4
+*.mkv
+*.avi
+*.gif
+*.png
+*.log
+.env
+.vscode/
+.idea/
