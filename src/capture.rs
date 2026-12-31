@@ -1,7 +1,7 @@
 use std::{
     path::PathBuf,
     sync::{Arc, atomic::AtomicBool, mpsc::Sender},
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 #[derive(Debug)]
@@ -71,7 +71,7 @@ mod windows_backend {
                     .bitrate(4_000_000),
                 AudioSettingsBuilder::default().disabled(true),
                 ContainerSettingsBuilder::default(),
-                &flags.output.to_string_lossy().to_string(),
+                flags.output.to_string_lossy().to_string(),
             )?;
             let _ = flags
                 .events
