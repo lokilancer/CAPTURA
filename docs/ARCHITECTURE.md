@@ -21,9 +21,9 @@
 
 ## Windows implementation strategy
 
-Evaluate Windows Graphics Capture and DXGI Desktop Duplication for screen acquisition. Use capability checks and a fallback path rather than assuming every Windows release exposes the same APIs.
+The first Windows backend uses Windows Graphics Capture for primary-monitor acquisition and the library encoder for H.264 / MP4 output. DXGI Desktop Duplication remains the planned fallback for systems where the Graphics Capture path is unavailable. Windows 10 build 18363 is within the Graphics Capture API generation, but this project still requires real-device verification on the target GPU and driver.
 
-Evaluate Windows Media Foundation for H.264 encoding and MP4 output. Hardware encoding is optional: detect support and provide a controlled software fallback where feasible.
+The initial encoder path uses the Windows capture library, which wraps native Windows media encoding. Audio is disabled in this milestone. Hardware/software encoder capability detection and a controlled fallback remain future work.
 
 Use WASAPI for system loopback and microphone input. Keep audio capture optional and report unavailable devices clearly.
 
