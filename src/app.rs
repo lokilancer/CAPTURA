@@ -277,21 +277,21 @@ impl CapturaApp {
         egui::Grid::new("recording_setup")
             .num_columns(2)
             .show(ui, |ui| {
-            ui.label("Capture source");
-            ui.label("Primary monitor");
-            ui.end_row();
-            ui.label("Frame rate");
-            ui.label("30 FPS target");
-            ui.end_row();
-            ui.label("Video");
-            ui.label("H.264 / MP4 (Media Foundation)");
-            ui.end_row();
-            ui.label("Audio");
-            ui.label("Disabled in this milestone");
-            ui.end_row();
-            ui.label("Save location");
-            ui.label("Videos/CAPTURA");
-            ui.end_row();
+                ui.label("Capture source");
+                ui.label("Primary monitor");
+                ui.end_row();
+                ui.label("Frame rate");
+                ui.label("30 FPS target");
+                ui.end_row();
+                ui.label("Video");
+                ui.label("H.264 / MP4 (Media Foundation)");
+                ui.end_row();
+                ui.label("Audio");
+                ui.label("Disabled in this milestone");
+                ui.end_row();
+                ui.label("Save location");
+                ui.label("Videos/CAPTURA");
+                ui.end_row();
             });
 
         if let Some(path) = &self.output_path {
