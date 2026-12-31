@@ -12,18 +12,18 @@ This roadmap is directional. A feature is complete only after implementation, te
 
 ## v0.2 — Screen capture
 - [ ] Monitor enumeration
-- [ ] Full-display capture
+- [x] Primary-monitor capture via Windows Graphics Capture
 - [ ] Window capture
 - [ ] Region selection
-- [ ] Capture worker lifecycle
+- [x] Capture worker lifecycle with pause / stop control
 - [ ] DXGI / Windows Graphics Capture capability evaluation
 
 ## v0.3 — Video recording
 - [ ] Frame pacing and bounded queues
-- [ ] H.264 encoder capability detection
-- [ ] MP4 muxing
-- [ ] Start / pause / resume / stop
-- [ ] Recording timer and output path
+- [ ] H.264 encoder capability detection (runtime fallback still needed)
+- [x] H.264 / MP4 output through the Windows capture encoder
+- [x] Start / pause / resume / stop
+- [x] Recording timer and output path
 - [ ] Interrupted-session handling
 
 ## v0.4 — Audio
