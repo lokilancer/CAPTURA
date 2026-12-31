@@ -2,9 +2,9 @@ use eframe::egui;
 use std::{
     path::PathBuf,
     sync::{
+        Arc,
         atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, Sender},
-        Arc,
     },
     time::{Duration, Instant},
 };
@@ -65,7 +65,10 @@ impl Default for CapturaApp {
 impl eframe::App for CapturaApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.process_capture_events();
-        if matches!(self.status, RecorderStatus::Recording | RecorderStatus::Paused | RecorderStatus::Stopping) {
+        if matches!(
+            self.status,
+            RecorderStatus::Recording | RecorderStatus::Paused | RecorderStatus::Stopping
+        ) {
             ctx.request_repaint_after(Duration::from_millis(200));
         }
 
@@ -92,7 +95,10 @@ impl eframe::App for CapturaApp {
                     (Page::Library, "Recordings"),
                     (Page::Settings, "Settings"),
                 ] {
-                    if ui.selectable_label(self.selected_page == page, label).clicked() {
+                    if ui
+                        .selectable_label(self.selected_page == page, label)
+                        .clicked()
+                    {
                         self.selected_page = page;
                     }
                 }
@@ -108,8 +114,13 @@ impl eframe::App for CapturaApp {
                 Page::Recorder => self.recorder_page(ui),
                 Page::Magnifier => {
                     ui.heading("Screen magnifier");
-                    ui.label("Planned: circular and rectangular zoom, cursor tracking, freeze and spotlight.");
-                    ui.colored_label(egui::Color32::YELLOW, "Magnifier engine is not implemented yet.");
+                    ui.label(
+                        "Planned: circular and rectangular zoom, cursor tracking, freeze and spotlight.",
+                    );
+                    ui.colored_label(
+                        egui::Color32::YELLOW,
+                        "Magnifier engine is not implemented yet.",
+                    );
                 }
                 Page::Library => {
                     ui.heading("Recordings");
@@ -120,7 +131,9 @@ impl eframe::App for CapturaApp {
                 }
                 Page::Settings => {
                     ui.heading("Settings");
-                    ui.label("Capture, audio, quality, storage and shortcut settings will be added here.");
+                    ui.label(
+                        "Capture, audio, quality, storage and shortcut settings will be added here.",
+                    );
                 }
             }
         });
@@ -171,7 +184,12 @@ impl CapturaApp {
         self.last_error = None;
 
         std::thread::spawn(move || {
-            if let Err(error) = capture::start_recording(worker_path, stop_for_worker, pause_for_worker, events.clone()) {
+            if let Err(error) = capture::start_recording(
+                worker_path,
+                stop_for_worker,
+                pause_for_worker,
+                events.clone(),
+            ) {
                 let _ = events.send(CaptureEvent::Failed(error));
             }
         });
@@ -183,9 +201,17 @@ impl CapturaApp {
         ui.add_space(20.0);
 
         let elapsed = self.elapsed_before_pause
-            + self.segment_started.map(|started| started.elapsed()).unwrap_or(Duration::ZERO);
+            + self
+                .segment_started
+                .map(|started| started.elapsed())
+                .unwrap_or(Duration::ZERO);
         let seconds = elapsed.as_secs();
-        let timer = format!("{:02}:{:02}:{:02}", seconds / 3600, (seconds / 60) % 60, seconds % 60);
+        let timer = format!(
+            "{:02}:{:02}:{:02}",
+            seconds / 3600,
+            (seconds / 60) % 60,
+            seconds % 60
+        );
 
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_min_width(420.0);
@@ -202,18 +228,43 @@ impl CapturaApp {
                 });
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
-                    let can_start = matches!(self.status, RecorderStatus::Idle | RecorderStatus::Failed);
-                    if ui.add_enabled(can_start, egui::Button::new("Start recording")).clicked() {
+                    let can_start =
+                        matches!(self.status, RecorderStatus::Idle | RecorderStatus::Failed);
+                    if ui
+                        .add_enabled(can_start, egui::Button::new("Start recording"))
+                        .clicked()
+                    {
                         self.start_recording();
                     }
 
-                    let can_pause = matches!(self.status, RecorderStatus::Recording | RecorderStatus::Paused);
-                    if ui.add_enabled(can_pause, egui::Button::new(if self.status == RecorderStatus::Paused { "Resume" } else { "Pause" })).clicked() {
+                    let can_pause = matches!(
+                        self.status,
+                        RecorderStatus::Recording | RecorderStatus::Paused
+                    );
+                    if ui
+                        .add_enabled(
+                            can_pause,
+                            egui::Button::new(if self.status == RecorderStatus::Paused {
+                                "Resume"
+                            } else {
+                                "Pause"
+                            }),
+                        )
+                        .clicked()
+                    {
                         self.toggle_pause();
                     }
 
-                    let can_stop = matches!(self.status, RecorderStatus::Starting | RecorderStatus::Recording | RecorderStatus::Paused);
-                    if ui.add_enabled(can_stop, egui::Button::new("Stop")).clicked() {
+                    let can_stop = matches!(
+                        self.status,
+                        RecorderStatus::Starting
+                            | RecorderStatus::Recording
+                            | RecorderStatus::Paused
+                    );
+                    if ui
+                        .add_enabled(can_stop, egui::Button::new("Stop"))
+                        .clicked()
+                    {
                         self.request_stop();
                     }
                 });
@@ -223,7 +274,9 @@ impl CapturaApp {
 
         ui.add_space(16.0);
         ui.heading("Recording setup");
-        egui::Grid::new("recording_setup").num_columns(2).show(ui, |ui| {
+        egui::Grid::new("recording_setup")
+            .num_columns(2)
+            .show(ui, |ui| {
             ui.label("Capture source");
             ui.label("Primary monitor");
             ui.end_row();
@@ -239,7 +292,7 @@ impl CapturaApp {
             ui.label("Save location");
             ui.label("Videos/CAPTURA");
             ui.end_row();
-        });
+            });
 
         if let Some(path) = &self.output_path {
             ui.add_space(8.0);
@@ -251,7 +304,10 @@ impl CapturaApp {
         }
         if cfg!(not(windows)) {
             ui.add_space(8.0);
-            ui.colored_label(egui::Color32::YELLOW, "The recording backend currently runs on Windows only.");
+            ui.colored_label(
+                egui::Color32::YELLOW,
+                "The recording backend currently runs on Windows only.",
+            );
         }
     }
 
