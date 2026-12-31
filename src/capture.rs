@@ -1,10 +1,6 @@
 use std::{
     path::PathBuf,
-    sync::{
-        atomic::AtomicBool,
-        mpsc::Sender,
-        Arc,
-    },
+    sync::{Arc, atomic::AtomicBool, mpsc::Sender},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -20,18 +16,25 @@ pub fn default_output_path() -> PathBuf {
         .map(PathBuf::from)
         .map(|home| home.join("Videos"))
         .unwrap_or_else(std::env::temp_dir);
-    videos.join("CAPTURA")
-        .join(format!("captura-{}.mp4", SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()))
+    videos.join("CAPTURA").join(format!(
+        "captura-{}.mp4",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs()
+    ))
 }
 
 #[cfg(windows)]
 mod windows_backend {
     use super::*;
-    use std::{thread, time::Duration};
     use std::sync::atomic::Ordering;
+    use std::{thread, time::Duration};
     use windows_capture::{
         capture::{CaptureControl, Context, GraphicsCaptureApiHandler},
-        encoder::{AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder},
+        encoder::{
+            AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder,
+        },
         frame::Frame,
         graphics_capture_api::InternalCaptureControl,
         monitor::Monitor,
@@ -70,7 +73,9 @@ mod windows_backend {
                 ContainerSettingsBuilder::default(),
                 &flags.output.to_string_lossy().to_string(),
             )?;
-            let _ = flags.events.send(CaptureEvent::Started(flags.output.clone()));
+            let _ = flags
+                .events
+                .send(CaptureEvent::Started(flags.output.clone()));
             Ok(Self {
                 encoder: Some(encoder),
                 paused: flags.paused,
@@ -116,9 +121,14 @@ mod windows_backend {
         std::fs::create_dir_all(output.parent().ok_or("Invalid output folder")?)
             .map_err(|e| format!("Could not create recording folder: {e}"))?;
 
-        let monitor = Monitor::primary().map_err(|e| format!("Could not access the primary monitor: {e}"))?;
-        let width = monitor.width().map_err(|e| format!("Could not read monitor width: {e}"))?;
-        let height = monitor.height().map_err(|e| format!("Could not read monitor height: {e}"))?;
+        let monitor =
+            Monitor::primary().map_err(|e| format!("Could not access the primary monitor: {e}"))?;
+        let width = monitor
+            .width()
+            .map_err(|e| format!("Could not read monitor width: {e}"))?;
+        let height = monitor
+            .height()
+            .map_err(|e| format!("Could not read monitor height: {e}"))?;
 
         let settings = Settings::new(
             monitor,
@@ -146,9 +156,13 @@ mod windows_backend {
         }
 
         let callback = control.callback();
-        control.stop().map_err(|e| format!("Could not stop capture cleanly: {e}"))?;
+        control
+            .stop()
+            .map_err(|e| format!("Could not stop capture cleanly: {e}"))?;
         let mut handler = callback.lock();
-        handler.finish().map_err(|e| format!("Could not finalize MP4: {e}"))?;
+        handler
+            .finish()
+            .map_err(|e| format!("Could not finalize MP4: {e}"))?;
         Ok(())
     }
 }
