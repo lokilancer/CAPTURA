@@ -1,7 +1,7 @@
 use std::{
     path::PathBuf,
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::AtomicBool,
         mpsc::Sender,
         Arc,
     },
@@ -27,7 +27,8 @@ pub fn default_output_path() -> PathBuf {
 #[cfg(windows)]
 mod windows_backend {
     use super::*;
-    use std::{thread, time::Instant};
+    use std::{thread, time::Duration};
+    use std::sync::atomic::Ordering;
     use windows_capture::{
         capture::{CaptureControl, Context, GraphicsCaptureApiHandler},
         encoder::{AudioSettingsBuilder, ContainerSettingsBuilder, VideoEncoder, VideoSettingsBuilder},
@@ -53,7 +54,6 @@ mod windows_backend {
         paused: Arc<AtomicBool>,
         events: Sender<CaptureEvent>,
         output: PathBuf,
-        started: Instant,
     }
 
     impl GraphicsCaptureApiHandler for CaptureHandler {
@@ -68,7 +68,7 @@ mod windows_backend {
                     .bitrate(4_000_000),
                 AudioSettingsBuilder::default().disabled(true),
                 ContainerSettingsBuilder::default(),
-                &flags.output,
+                &flags.output.to_string_lossy().to_string(),
             )?;
             let _ = flags.events.send(CaptureEvent::Started(flags.output.clone()));
             Ok(Self {
@@ -76,7 +76,6 @@ mod windows_backend {
                 paused: flags.paused,
                 events: flags.events,
                 output: flags.output,
-                started: Instant::now(),
             })
         }
 
@@ -148,7 +147,7 @@ mod windows_backend {
 
         let callback = control.callback();
         control.stop().map_err(|e| format!("Could not stop capture cleanly: {e}"))?;
-        let mut handler = callback.lock().map_err(|_| "Capture handler lock was poisoned".to_string())?;
+        let mut handler = callback.lock();
         handler.finish().map_err(|e| format!("Could not finalize MP4: {e}"))?;
         Ok(())
     }
