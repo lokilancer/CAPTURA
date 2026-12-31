@@ -21,6 +21,7 @@ pub struct CapturaApp {
     event_rx: Receiver<CaptureEvent>,
     segment_started: Option<Instant>,
     elapsed_before_pause: Duration,
+    last_error: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -56,6 +57,7 @@ impl Default for CapturaApp {
             event_rx,
             segment_started: None,
             elapsed_before_pause: Duration::ZERO,
+            last_error: None,
         }
     }
 }
